@@ -1,0 +1,24 @@
+# Thermo-FHT6020.proto
+
+# Communication protocol for Thermo probes and 6020 monitor
+
+# Protocol terminator character
+
+#ASCII Standard BEL = 0x07;
+#ASCII Standard ETX = 0x03;
+Terminator = ETX; #For in and out messages.
+CS = %0<sum>;
+LockTimeout = 10000;
+WriteTimeout = 200;
+ReplyTimeout = 2000;
+ReadTimeout = 200;
+
+#Number of spaces within "in" protocol is critical except where they may be leading spaces of a number.
+readAll {
+    out BEL "01RD \$CS";
+#Works    in BEL "01RD %(\$1:GAMMA:RATE)E  %*4c  %(\$1:NEUTRON:RATE)E  %(\$1:TOTAL:RATE)E  %(\$1:TOTAL:SHIFT:DOSE)E  %(\$1:TOTAL:DAY:DOSE)E";
+#Works    in BEL "01RD %(\$1:GAMMA:RATE)E  %*4c  %(\$1:NEUTRON:RATE)E   %(\$1:TOTAL:RATE)E   %(\$1:TOTAL:SHIFT:DOSE)E   %(\$1:TOTAL:DAY:DOSE)E  %*4c  %*2c  %*2c %*4c  %*4c \$CS";
+#Works    in BEL "01RD %(\$1:GAMMA:RATE)E  %*4c %(\$1:NEUTRON:RATE)E %(\$1:TOTAL:RATE)E %(\$1:TOTAL:SHIFT:DOSE)E %(\$1:TOTAL:DAY:DOSE)E  %*4c  %*2c  %*2c %*4c  %*4c \$CS";
+    in BEL "01RD %(\$1:GAMMA:RATE)E  %(\$1:DETECTOR:STA)4x %(\$1:NEUTRON:RATE)E %(\$1:TOTAL:RATE)E %(\$1:TOTAL:SHIFT:DOSE)E %(\$1:TOTAL:DAY:DOSE)E  %*4c  %(\$1:LED:STA)2x  %(\$1:ALARM:STA)2x %*4c  %*4c \$CS";
+#    ExtraInput = Ignore;
+}

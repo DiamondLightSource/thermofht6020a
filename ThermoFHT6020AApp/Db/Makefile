@@ -11,7 +11,7 @@ include $(TOP)/configure/CONFIG
 # In a Diamond Support Module, install
 # templates like this
 #
-#DB += *.template
+DB += FHT6020A.template
 
 #----------------------------------------------------
 # In a Diamond IOC Application, build db files from

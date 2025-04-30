@@ -1,0 +1,235 @@
+# Thermo Fisher Radiation Monitor
+# FHT6020A.template
+
+# Many readings can be obtained from different commands.
+# This single request retrieves most of the values we want in response message.
+record(stringout, "$(device):READALL")
+{
+  field(DESC, "Poll for long string data")
+  field(SCAN, "1 second")
+  field(DTYP, "stream")
+  field(OUT,  "@FHT6020A.proto readAll($(device)) $(port)")
+}
+
+# Set of records directly updated from parsing the response message string.
+# Listed in order within received message
+#% archiver 1 Monitor
+record(ai, "$(device):GAMMA:RATE")
+{
+  field(DESC, "Gamma Dose Rate")
+  field(EGU,  "uSv/h")
+  field(PREC, "$(prec=3)")
+}
+
+#Meaning of bits split out later.
+record(mbbiDirect, "$(device):DETECTOR:STA")
+{
+  field(DESC, "Common Detector Status. 2 bytes")
+  field(FLNK, "$(device):GAMMA:EEPROM:ERROR")
+}
+
+#% archiver 1 Monitor
+record(ai, "$(device):NEUTRON:RATE")
+{
+  field(DESC, "Neutron Dose Rate")
+  field(EGU,  "uSv/h")
+  field(PREC, "$(prec=3)")
+}
+
+#% alh
+#% archiver 1 Monitor
+record(ai, "$(device):TOTAL:RATE")
+{
+  field(DESC, "Gamma + Neutron Dose Rate")
+  field(SCAN, "2 second")
+  field(EGU,  "uSv/h")
+  field(PREC, "$(prec=3)")
+}
+
+#% alh
+#% archiver 1 Monitor
+record(ai, "$(device):TOTAL:SHIFT:DOSE")
+{
+  field(DESC, "Gamma+Ntrn Dose since reset")
+  field(EGU,  "uSv")
+  field(PREC, "$(prec=2)")
+}
+
+record(ai, "$(device):TOTAL:DAY:DOSE")
+{
+  field(DESC, "Gamma+Ntrn Dose for today")
+  field(EGU,  "uSv")
+  field(PREC, "$(prec=3)")
+}
+
+#Meaning of bits split out later.
+record(mbbiDirect, "$(device):LED:STA")
+{
+  field(DESC, "LED Status. 1 bytes")
+  field(FLNK, "$(device):STA")
+}
+
+#Meaning of bits split out later.
+record(mbbi, "$(device):ALARM:STA")
+{
+  field(DESC, "Alarm Status. 1 bytes")
+  field(FLNK, "$(device):SHIFT:DOSE:ALARM1")
+}
+
+# End of READALL response message string. Now split out individual bits.
+
+#These would need to be read by additional messages, RM4 and RM5, or jR.
+#Skip unless required.
+#record(ai, "$(device):GAMMA:SHIFT:DOSE")
+#{
+#    field(DESC, "Gamma Dose since reset")
+#    field(EGU,  "uSv")
+#    field(PREC, "$(prec=3)")
+#}
+#
+#record(ai, "$(device):NEUTRON:SHIFT:DOSE")
+#{
+#    field(DESC, "Neutron Dose since reset")
+#    field(EGU,  "uSv")
+#    field(PREC, "$(prec=3)")
+#}
+
+#Detector Status bits
+record(bi, "$(device):GAMMA:EEPROM:ERROR")
+{
+  field(DESC, "Gamma Detector EEPROM ERROR")
+  field(INP, "$(device):DETECTOR:STA.B0")
+  field(OSV, "MAJOR")
+  field(FLNK, "$(device):GAMMA:FAIL")
+}
+record(bi, "$(device):GAMMA:FAIL")
+{
+  field(DESC, "Gamma Detector Failed")
+  field(INP, "$(device):DETECTOR:STA.B1")
+  field(OSV, "MAJOR")
+  field(FLNK, "$(device):GAMMA:OVERRANGE")
+}
+record(bi, "$(device):GAMMA:OVERRANGE")
+{
+  field(DESC, "Gamma Exceeded Max Value")
+  field(INP, "$(device):DETECTOR:STA.B3")
+  field(OSV, "MAJOR")
+  field(FLNK, "$(device):GAMMA:NOT:CONN")
+}
+record(bi, "$(device):GAMMA:NOT:CONN")
+{
+  field(DESC, "Gamma Detector Disconnected")
+  field(INP, "$(device):DETECTOR:STA.B6")
+  field(OSV, "MAJOR")
+  field(FLNK, "$(device):NEUTRON:EEPROM:ERROR")
+}
+
+record(bi, "$(device):NEUTRON:EEPROM:ERROR")
+{
+  field(DESC, "Neutron Detector EEPROM ERR")
+  field(INP, "$(device):DETECTOR:STA.B8")
+  field(OSV, "MAJOR")
+  field(FLNK, "$(device):NEUTRON:FAIL")
+}
+record(bi, "$(device):NEUTRON:FAIL")
+{
+  field(DESC, "Neutron Detector Failed")
+  field(INP, "$(device):DETECTOR:STA.B9")
+  field(OSV, "MAJOR")
+  field(FLNK, "$(device):NEUTRON:OVERRANGE")
+}
+record(bi, "$(device):NEUTRON:OVERRANGE")
+{
+  field(DESC, "Neutron Exceeded Max Value")
+  field(INP, "$(device):DETECTOR:STA.B11")
+  field(OSV, "MAJOR")
+  field(FLNK, "$(device):NEUTRON:NOT:CONN")
+}
+record(bi, "$(device):NEUTRON:NOT:CONN")
+{
+  field(DESC, "Neutron Detector Disconn")
+  field(INP, "$(device):DETECTOR:STA.B14")
+  field(OSV, "MAJOR")
+}
+
+#LED status bits
+#Record to provide backward compatible STA severity
+record(calc, "$(device):STA")
+{
+  field(DESC, "General Status")
+  field(INPA,  "$(device):LED:STA")
+  field(CALC, "A=0?0:A=2?1:2")
+  field(HIGH, "1")
+  field(HIHI, "2")
+  field(FLNK, "$(device):DETECTOR:FAIL")
+}
+
+#Now extract individual bits
+record(bi, "$(device):DETECTOR:FAIL")
+{
+  field(DESC, "Detector Failure")
+  field(INP, "$(device):LED:STA.B0")
+  field(OSV, "MAJOR")
+  field(FLNK, "$(device):ALARM1")
+}
+record(bi, "$(device):ALARM1")
+{
+  field(DESC, "Alarm Level 1 triggered")
+  field(INP, "$(device):LED:STA.B1")
+  field(OSV, "MAJOR")
+  field(FLNK, "$(device):ALARM2")
+}
+record(bi, "$(device):ALARM2")
+{
+  field(DESC, "Alarm Level 2 Triggered")
+  field(INP, "$(device):LED:STA.B2")
+  field(OSV, "MAJOR")
+  field(FLNK, "$(device):LED:ERROR")
+}
+record(bi, "$(device):LED:ERROR")
+{
+  field(DESC, "LED Error")
+  field(INP, "$(device):LED:STA.B3")
+  field(OSV, "MAJOR")
+}
+
+#Extract Alarm bits
+record(bi, "$(device):SHIFT:DOSE:ALARM1")
+{
+  field(DESC, "Shift Dose Alarm Level 1")
+  field(INP, "$(device):LED:STA.B0")
+  field(OSV, "MAJOR")
+  field(FLNK, "$(device):TOTAL:DOSE:ALARM1")
+}
+record(bi, "$(device):TOTAL:DOSE:ALARM1")
+{
+  field(DESC, "Total Dose Alarm Level 1")
+  field(INP, "$(device):LED:STA.B1")
+  field(OSV, "MAJOR")
+  field(FLNK, "$(device):SHIFT:DOSE:ALARM2")
+}
+
+record(bi, "$(device):SHIFT:DOSE:ALARM2")
+{
+  field(DESC, "Shift Dose Alarm Level 2")
+  field(INP, "$(device):LED:STA.B2")
+  field(OSV, "MAJOR")
+  field(FLNK, "$(device):TOTAL:DOSE:ALARM2")
+}
+
+record(bi, "$(device):TOTAL:DOSE:ALARM2")
+{
+  field(DESC, "Total Dose Alarm Level 2")
+  field(INP, "$(device):LED:STA.B3")
+  field(OSV, "MAJOR")
+  field(FLNK, "$(device):ALARM:ERROR")
+}
+
+
+record(bi, "$(device):ALARM:ERROR")
+{
+  field(DESC, "Alarm Error")
+  field(INP, "$(device):LED:STA.B4")
+  field(OSV, "MAJOR")
+}
+
