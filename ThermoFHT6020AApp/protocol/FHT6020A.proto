@@ -6,19 +6,55 @@
 
 #ASCII Standard BEL = 0x07;
 #ASCII Standard ETX = 0x03;
-Terminator = ETX; #For in and out messages.
+#Terminator = ETX; #For in and out messages. Cannot use as not appended to one byte ACK or NAK responses.
 CS = %0<sum>;
-LockTimeout = 10000;
-WriteTimeout = 200;
-ReplyTimeout = 2000;
-ReadTimeout = 200;
+LockTimeout = 5000;
+WriteTimeout = 100;
+#ReplyTimeout = 1000;
+ReplyTimeout = 200;
+#ReadTimeout = 200;
+ReadTimeout = 100;
 
 #Number of spaces within "in" protocol is critical except where they may be leading spaces of a number.
 readAll {
-    out BEL "01RD \$CS";
-#Works    in BEL "01RD %(\$1:GAMMA:RATE)E  %*4c  %(\$1:NEUTRON:RATE)E  %(\$1:TOTAL:RATE)E  %(\$1:TOTAL:SHIFT:DOSE)E  %(\$1:TOTAL:DAY:DOSE)E";
-#Works    in BEL "01RD %(\$1:GAMMA:RATE)E  %*4c  %(\$1:NEUTRON:RATE)E   %(\$1:TOTAL:RATE)E   %(\$1:TOTAL:SHIFT:DOSE)E   %(\$1:TOTAL:DAY:DOSE)E  %*4c  %*2c  %*2c %*4c  %*4c \$CS";
-#Works    in BEL "01RD %(\$1:GAMMA:RATE)E  %*4c %(\$1:NEUTRON:RATE)E %(\$1:TOTAL:RATE)E %(\$1:TOTAL:SHIFT:DOSE)E %(\$1:TOTAL:DAY:DOSE)E  %*4c  %*2c  %*2c %*4c  %*4c \$CS";
-    in BEL "01RD %(\$1:GAMMA:RATE)E  %(\$1:DETECTOR:STA)4x %(\$1:NEUTRON:RATE)E %(\$1:TOTAL:RATE)E %(\$1:TOTAL:SHIFT:DOSE)E %(\$1:TOTAL:DAY:DOSE)E  %*4c  %(\$1:LED:STA)2x  %(\$1:ALARM:STA)2x %*4c  %*4c \$CS";
-#    ExtraInput = Ignore;
+    out BEL "01RD\$CS" ETX;
+    in BEL "01RD %(\$1:GAMMA:RATE)E  %(\$1:DETECTOR:STA)4x %(\$1:NEUTRON:RATE)E %(\$1:TOTAL:RATE)E %(\$1:TOTAL:SHIFT:DOSE)E %(\$1:TOTAL:DAY:DOSE)E  %*4c  %(\$1:LED:STA)2x  %(\$1:ALARM:STA)2x %*4c  %*4c \$CS" ETX;
+}
+
+#Just read the 2 byte (4 hex) system status.
+readStatus {
+    out BEL "01##\$CS" ETX;
+    in BEL "01##%(\$1:SYSTEM:STA)4x \$CS" ETX;
+}
+
+#Read the alarm thresholds and active state.
+readLimits {
+    out BEL "01lR\$CS" ETX;
+    in BEL "01lR %(\$1:SHIFT:DOSE:HIGH)E %(\$1:SHIFT:DOSE:HIHI)E %(\$1:RATE:HIGH)E %(\$1:RATE:HIHI)E  %(\$1:LIMITS:ACTIVE)4x \$CS" ETX;
+}
+
+#Set the alarm thresholds.
+#Decide if this is needed for periodic testing?
+
+#Read the time.
+readTime {
+    out BEL "01ZR \$CS" ETX;
+#    in BEL "01ZR%(\$1:DATE)12s\$CS";
+#    in BEL "01ZR%(\$1:DATE)6s%#2/../&:/%(\$1:TIME)6s \$CS";
+#    in BEL "01ZR%#2/../&:/%(\$1:DATE)7s%(\$1:TIME)6s";
+#    in BEL "01ZR","%#/([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})/\1-\2-\3\4:\5:\6/%(\$1:DATE)8s%(\$1:TIME)8s\$CS" ETX; #Checksum fails.
+    in BEL "01ZR","%#/([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})/\1-\2-\3\4:\5:\6/%(\$1:DATE)8s%(\$1:TIME)8s";
+ExtraInput = Ignore; #The checksum is calculated after regex so will not match checksum from raw input stream.
+}
+
+#Set the internal date and time.
+setDateTime {
+    out BEL "01ZW %12s \$CS" ETX;
+    in ACK;
+}
+
+#Reset the dose.
+resetShift {
+    out BEL "01fC\$CS" ETX;
+    in ACK;
 }

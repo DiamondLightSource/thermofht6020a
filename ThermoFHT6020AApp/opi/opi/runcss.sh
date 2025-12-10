@@ -41,6 +41,7 @@ project=ThermoFHT6020A_${version}
 module=ThermoFHT6020A
 launch_opi=/${project}/${module}/$opifile
 
-links="${SCRIPT_DIR}=${project}/${module}"
+links="${SCRIPT_DIR}=${project}/${module},\
+/dls_sw/prod/R3.14.12.7/support/devIocStats/Rx-y/devIocStatsApp/opi/opi=/${project}/devIocStats"
 
 $CSS_RUN_SCRIPT -o "${launch_opi}" -s -l "$links" "$@"

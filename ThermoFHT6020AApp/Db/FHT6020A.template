@@ -1,12 +1,20 @@
 # Thermo Fisher Radiation Monitor
 # FHT6020A.template
 
+#Temporary record to start/stop scanning to help debugging.
+record(bo, "$(device):STOPSCAN")
+{
+  field(DESC, "Stop(1) or Start(0) scanning.")
+}
+
 # Many readings can be obtained from different commands.
 # This single request retrieves most of the values we want in response message.
 record(stringout, "$(device):READALL")
 {
   field(DESC, "Poll for long string data")
-  field(SCAN, "1 second")
+#  field(SCAN, "1 second")
+  field(SCAN, "10 second")
+  field(SDIS, "$(device):STOPSCAN")
   field(DTYP, "stream")
   field(OUT,  "@FHT6020A.proto readAll($(device)) $(port)")
 }
@@ -25,7 +33,6 @@ record(ai, "$(device):GAMMA:RATE")
 record(mbbiDirect, "$(device):DETECTOR:STA")
 {
   field(DESC, "Common Detector Status. 2 bytes")
-  field(FLNK, "$(device):GAMMA:EEPROM:ERROR")
 }
 
 #% archiver 1 Monitor
@@ -41,7 +48,6 @@ record(ai, "$(device):NEUTRON:RATE")
 record(ai, "$(device):TOTAL:RATE")
 {
   field(DESC, "Gamma + Neutron Dose Rate")
-  field(SCAN, "2 second")
   field(EGU,  "uSv/h")
   field(PREC, "$(prec=3)")
 }
@@ -55,6 +61,7 @@ record(ai, "$(device):TOTAL:SHIFT:DOSE")
   field(PREC, "$(prec=2)")
 }
 
+#% archiver 1 Monitor
 record(ai, "$(device):TOTAL:DAY:DOSE")
 {
   field(DESC, "Gamma+Ntrn Dose for today")
@@ -66,14 +73,12 @@ record(ai, "$(device):TOTAL:DAY:DOSE")
 record(mbbiDirect, "$(device):LED:STA")
 {
   field(DESC, "LED Status. 1 bytes")
-  field(FLNK, "$(device):STA")
 }
 
 #Meaning of bits split out later.
-record(mbbi, "$(device):ALARM:STA")
+record(mbbiDirect, "$(device):ALARM:STA")
 {
   field(DESC, "Alarm Status. 1 bytes")
-  field(FLNK, "$(device):SHIFT:DOSE:ALARM1")
 }
 
 # End of READALL response message string. Now split out individual bits.
@@ -94,142 +99,369 @@ record(mbbi, "$(device):ALARM:STA")
 #    field(PREC, "$(prec=3)")
 #}
 
+####################
 #Detector Status bits
+#% archiver 1000 Monitor
 record(bi, "$(device):GAMMA:EEPROM:ERROR")
 {
   field(DESC, "Gamma Detector EEPROM ERROR")
-  field(INP, "$(device):DETECTOR:STA.B0")
-  field(OSV, "MAJOR")
-  field(FLNK, "$(device):GAMMA:FAIL")
+  field(INP,  "$(device):DETECTOR:STA.B0 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ERROR")
 }
+#% archiver 1000 Monitor
 record(bi, "$(device):GAMMA:FAIL")
 {
   field(DESC, "Gamma Detector Failed")
-  field(INP, "$(device):DETECTOR:STA.B1")
-  field(OSV, "MAJOR")
-  field(FLNK, "$(device):GAMMA:OVERRANGE")
+  field(INP,  "$(device):DETECTOR:STA.B1 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "FAULT")
 }
+#% archiver 1000 Monitor
 record(bi, "$(device):GAMMA:OVERRANGE")
 {
   field(DESC, "Gamma Exceeded Max Value")
-  field(INP, "$(device):DETECTOR:STA.B3")
-  field(OSV, "MAJOR")
-  field(FLNK, "$(device):GAMMA:NOT:CONN")
+  field(INP,  "$(device):DETECTOR:STA.B3 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "FAULT")
 }
+#% archiver 1000 Monitor
 record(bi, "$(device):GAMMA:NOT:CONN")
 {
   field(DESC, "Gamma Detector Disconnected")
-  field(INP, "$(device):DETECTOR:STA.B6")
-  field(OSV, "MAJOR")
-  field(FLNK, "$(device):NEUTRON:EEPROM:ERROR")
+  field(INP,  "$(device):DETECTOR:STA.B6 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "FAULT")
 }
-
+#% archiver 1000 Monitor
 record(bi, "$(device):NEUTRON:EEPROM:ERROR")
 {
   field(DESC, "Neutron Detector EEPROM ERR")
-  field(INP, "$(device):DETECTOR:STA.B8")
-  field(OSV, "MAJOR")
-  field(FLNK, "$(device):NEUTRON:FAIL")
+  field(INP,  "$(device):DETECTOR:STA.B8 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ERROR")
 }
+#% archiver 1000 Monitor
 record(bi, "$(device):NEUTRON:FAIL")
 {
   field(DESC, "Neutron Detector Failed")
-  field(INP, "$(device):DETECTOR:STA.B9")
-  field(OSV, "MAJOR")
-  field(FLNK, "$(device):NEUTRON:OVERRANGE")
+  field(INP,  "$(device):DETECTOR:STA.B9 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "FAULT")
 }
+#% archiver 1000 Monitor
 record(bi, "$(device):NEUTRON:OVERRANGE")
 {
   field(DESC, "Neutron Exceeded Max Value")
-  field(INP, "$(device):DETECTOR:STA.B11")
-  field(OSV, "MAJOR")
-  field(FLNK, "$(device):NEUTRON:NOT:CONN")
+  field(INP,  "$(device):DETECTOR:STA.B11 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "FAULT")
 }
+#% archiver 1000 Monitor
 record(bi, "$(device):NEUTRON:NOT:CONN")
 {
   field(DESC, "Neutron Detector Disconn")
-  field(INP, "$(device):DETECTOR:STA.B14")
-  field(OSV, "MAJOR")
+  field(INP,  "$(device):DETECTOR:STA.B14 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "FAULT")
 }
-
+###################
 #LED status bits
 #Record to provide backward compatible STA severity
+#% archiver 1000 Monitor
 record(calc, "$(device):STA")
 {
   field(DESC, "General Status")
-  field(INPA,  "$(device):LED:STA")
+  field(INPA, "$(device):LED:STA CP MS")
   field(CALC, "A=0?0:A=2?1:2")
   field(HIGH, "1")
   field(HIHI, "2")
-  field(FLNK, "$(device):DETECTOR:FAIL")
 }
-
 #Now extract individual bits
+#% archiver 1000 Monitor
 record(bi, "$(device):DETECTOR:FAIL")
 {
   field(DESC, "Detector Failure")
-  field(INP, "$(device):LED:STA.B0")
-  field(OSV, "MAJOR")
-  field(FLNK, "$(device):ALARM1")
+  field(INP,  "$(device):LED:STA.B0 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "FAULT")
 }
+#% archiver 1000 Monitor
 record(bi, "$(device):ALARM1")
 {
   field(DESC, "Alarm Level 1 triggered")
-  field(INP, "$(device):LED:STA.B1")
-  field(OSV, "MAJOR")
-  field(FLNK, "$(device):ALARM2")
+  field(INP,  "$(device):LED:STA.B1 CP MS")
+  field(OSV,  "MINOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ALARM")
 }
+#% archiver 1000 Monitor
 record(bi, "$(device):ALARM2")
 {
   field(DESC, "Alarm Level 2 Triggered")
-  field(INP, "$(device):LED:STA.B2")
-  field(OSV, "MAJOR")
-  field(FLNK, "$(device):LED:ERROR")
+  field(INP,  "$(device):LED:STA.B2 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ALARM")
 }
+#% archiver 1000 Monitor
 record(bi, "$(device):LED:ERROR")
 {
   field(DESC, "LED Error")
-  field(INP, "$(device):LED:STA.B3")
-  field(OSV, "MAJOR")
+  field(INP,  "$(device):LED:STA.B3 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ERROR")
 }
-
+###################
 #Extract Alarm bits
+#% archiver 1000 Monitor
 record(bi, "$(device):SHIFT:DOSE:ALARM1")
 {
   field(DESC, "Shift Dose Alarm Level 1")
-  field(INP, "$(device):LED:STA.B0")
-  field(OSV, "MAJOR")
-  field(FLNK, "$(device):TOTAL:DOSE:ALARM1")
+  field(INP,  "$(device):LED:STA.B0 CP MS")
+  field(OSV,  "MINOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ALARM")
 }
-record(bi, "$(device):TOTAL:DOSE:ALARM1")
+#% archiver 1000 Monitor
+record(bi, "$(device):RATE:ALARM1")
 {
   field(DESC, "Total Dose Alarm Level 1")
-  field(INP, "$(device):LED:STA.B1")
-  field(OSV, "MAJOR")
-  field(FLNK, "$(device):SHIFT:DOSE:ALARM2")
+  field(INP,  "$(device):LED:STA.B1 CP MS")
+  field(OSV,  "MINOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ALARM")
 }
-
+#% archiver 1000 Monitor
 record(bi, "$(device):SHIFT:DOSE:ALARM2")
 {
   field(DESC, "Shift Dose Alarm Level 2")
-  field(INP, "$(device):LED:STA.B2")
-  field(OSV, "MAJOR")
-  field(FLNK, "$(device):TOTAL:DOSE:ALARM2")
+  field(INP,  "$(device):LED:STA.B2 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ALARM")
 }
-
-record(bi, "$(device):TOTAL:DOSE:ALARM2")
+#% archiver 1000 Monitor
+record(bi, "$(device):RATE:ALARM2")
 {
   field(DESC, "Total Dose Alarm Level 2")
-  field(INP, "$(device):LED:STA.B3")
-  field(OSV, "MAJOR")
-  field(FLNK, "$(device):ALARM:ERROR")
+  field(INP,  "$(device):LED:STA.B3 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ALARM")
 }
-
-
+#% archiver 1000 Monitor
 record(bi, "$(device):ALARM:ERROR")
 {
   field(DESC, "Alarm Error")
-  field(INP, "$(device):LED:STA.B4")
-  field(OSV, "MAJOR")
+  field(INP,  "$(device):LED:STA.B4 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ERROR")
+}
+###################
+# A separate read request for just the system status.
+# Record processing should avoid clashing requests.
+record(stringout, "$(device):READ:STA")
+{
+  field(DESC, "Poll for status bits")
+#  field(SCAN, "2 second")
+  field(SCAN, "10 second")
+  field(SDIS, "$(device):STOPSCAN")
+  field(DTYP, "stream")
+  field(OUT,  "@FHT6020A.proto readStatus($(device)) $(port)")
 }
 
+# Status record directly updated from parsing the response message string.
+#% archiver 1000 Monitor
+record(mbbiDirect, "$(device):SYSTEM:STA")
+{
+  field(DESC, "General System Status Bits")
+}
+#Extract System Status bits not read from other commands.
+#Can we latch these till acknowledged somehow?
+#% archiver 1000 Monitor
+record(bi, "$(device):RESET:LOG")
+{
+  field(DESC, "Reset occured since last request")
+  field(INP,  "$(device):SYSTEM:STA.B0 CP MS")
+  field(OSV,  "MINOR")
+  field(ZNAM, "OK")
+  field(ONAM, "WARNING")
+}
+#% archiver 1000 Monitor
+record(bi, "$(device):PROM:ERROR")
+{
+  field(DESC, "PROM Error")
+  field(INP,  "$(device):SYSTEM:STA.B1 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ERROR")
+}
+#% archiver 1000 Monitor
+record(bi, "$(device):RAM:ERROR")
+{
+  field(DESC, "RAM Error")
+  field(INP,  "$(device):SYSTEM:STA.B2 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ERROR")
+}
+#% archiver 1000 Monitor
+record(bi, "$(device):CONFIG:ERROR")
+{
+  field(DESC, "Configuration Error")
+  field(INP,  "$(device):SYSTEM:STA.B3 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ERROR")
+}
+#% archiver 1000 Monitor
+record(bi, "$(device):BATTERY:LOW")
+{
+  field(DESC, "Battery Voltage Low")
+  field(INP,  "$(device):SYSTEM:STA.B5 CP MS")
+  field(OSV,  "MINOR")
+  field(ZNAM, "OK")
+  field(ONAM, "WARNING")
+}
+#% archiver 1000 Monitor
+record(bi, "$(device):ALARM2:LOG")
+{
+  field(DESC, "Alarm 2 occured since last request")
+  field(INP,  "$(device):SYSTEM:STA.B12 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ALARM2")
+}
+#% archiver 1000 Monitor
+record(bi, "$(device):ALARM1:LOG")
+{
+  field(DESC, "Alarm 1 occured since last request")
+  field(INP,  "$(device):SYSTEM:STA.B13 CP MS")
+  field(OSV,  "MINOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ALARM1")
+}
+#% archiver 1000 Monitor
+record(bi, "$(device):ERROR:LOG")
+{
+  field(DESC, "Error occured since last request")
+  field(INP,  "$(device):SYSTEM:STA.B2 CP MS")
+  field(OSV,  "MAJOR")
+  field(ZNAM, "OK")
+  field(ONAM, "ERROR")
+}
+###################
+#A separate command to read alarm thresholds
+record(stringout, "$(device):READ:LIMITS")
+{
+  field(DESC, "Poll for alarm thresholds")
+  field(SCAN, "10 second")
+  field(SDIS, "$(device):STOPSCAN")
+  field(PINI, "YES")
+  field(DTYP, "stream")
+  field(OUT,  "@FHT6020A.proto readLimits($(device)) $(port)")
+}
+#Following records populated and processed via response in protocol file
+#% archiver 1000 Monitor
+record(ai, "$(device):SHIFT:DOSE:HIGH")
+{
+  field(DESC, "Shift Dose Alarm1 Threshold")
+  field(EGU,  "uSv")
+  field(PREC, "$(prec=3)")
+}
+#% archiver 1000 Monitor
+record(ai, "$(device):SHIFT:DOSE:HIHI")
+{
+  field(DESC, "Shift Dose Alarm2 Threshold")
+  field(EGU,  "uSv")
+  field(PREC, "$(prec=3)")
+}
+#% archiver 1000 Monitor
+record(ai, "$(device):RATE:HIGH")
+{
+  field(DESC, "Total Rate Alarm1 Threshold")
+  field(EGU,  "uSv/h")
+  field(PREC, "$(prec=3)")
+}
+#% archiver 1000 Monitor
+record(ai, "$(device):RATE:HIHI")
+{
+  field(DESC, "Total Rate Alarm2 Threshold")
+  field(EGU,  "uSv/h")
+  field(PREC, "$(prec=3)")
+}
+#% archiver 1000 Monitor
+record(mbbiDirect, "$(device):LIMITS:ACTIVE")
+{
+  field(DESC, "Activity states of the two alarms")
+}
+#% archiver 1000 Monitor
+record(bi, "$(device):SHIFT:LIMITS:STA")
+{
+  field(DESC, "Shift alarm limits active")
+  field(INP,  "$(device):LIMITS:ACTIVE.B0 CP MS")
+  field(ZSV,  "MINOR")
+  field(OSV,  "NO_ALARM")
+  field(ZNAM, "Shift Alarms OFF")
+  field(ONAM, "Shift Alarms ON")
+}
+#% archiver 1000 Monitor
+record(bi, "$(device):RATE:LIMITS:STA")
+{
+  field(DESC, "Rate alarm limits active")
+  field(INP,  "$(device):LIMITS:ACTIVE.B1 CP MS")
+  field(ZSV,  "MINOR")
+  field(OSV,  "NO_ALARM")
+  field(ZNAM, "Rate Alarms OFF")
+  field(ONAM, "Rate Alarms ON")
+}
+####################
+#A separate command to read alarm thresholds
+record(stringout, "$(device):READ:DATETIME")
+{
+  field(DESC, "Poll for date and time")
+#  field(SCAN, "1 second")
+  field(SCAN, "10 second")
+  field(SDIS, "$(device):STOPSCAN")
+  field(DTYP, "stream")
+  field(OUT,  "@FHT6020A.proto readTime($(device)) $(port)")
+}
+#Extract date string from readTime response
+record(stringout, "$(device):DATE")
+{
+  field(DESC, "Date from monitor")
+}
+#Extract time string from readTime response
+record(stringout, "$(device):TIME")
+{
+  field(DESC, "Time from monitor")
+}
+####################
+#Reset shift dose
+record(stringout, "$(device):RESET")
+{
+  field(DESC, "Reset shift dose")
+  field(DTYP, "stream")
+  field(OUT,  "@FHT6020A.proto resetShift($(device)) $(port)")
+}
+####################
+#Set clock to now
+#Move to aSub so it only sends current time, not usr string.
+record(stringout, "$(device):SET:DATETIME")
+{
+  field(DESC, "Set date and time to now")
+  field(DTYP, "stream")
+  field(OUT,  "@FHT6020A.proto setDateTime($(device)) $(port)")
+}
