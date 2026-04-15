@@ -5361,7 +5361,6 @@ $(pv_value)</tooltip>
         <path>../../devIocStats_3-1-14dls3-3/devIocStats/ioc_stats_soft.opi</path>
         <macros>
           <include_parent_macros>true</include_parent_macros>
-          <ioc>SR-RS-IOC-05</ioc>
         </macros>
         <mode>8</mode>
         <description></description>
