@@ -43,7 +43,7 @@ readTime {
 #    in BEL "01ZR%(\$1:DATE)6s%#2/../&:/%(\$1:TIME)6s \$CS";
 #    in BEL "01ZR%#2/../&:/%(\$1:DATE)7s%(\$1:TIME)6s";
 #    in BEL "01ZR","%#/([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})/\1-\2-\3\4:\5:\6/%(\$1:DATE)8s%(\$1:TIME)8s\$CS" ETX; #Checksum fails.
-    in BEL "01ZR","%#/([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})/\1-\2-\3\4:\5:\6/%(\$1:DATE)8s%(\$1:TIME)8s";
+    in BEL "01ZR","%#/([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})([0-9]{2})/\1-\2-\3\4:\5:\6/%(\$1:INT:DATE)8s%(\$1:INT:TIME)8s";
 ExtraInput = Ignore; #The checksum is calculated after regex so will not match checksum from raw input stream.
 }
 
