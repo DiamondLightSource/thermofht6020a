@@ -439,12 +439,12 @@ record(stringout, "$(device):READ:DATETIME")
   field(OUT,  "@FHT6020A.proto readTime($(device)) $(port)")
 }
 #Extract date string from readTime response
-record(stringout, "$(device):DATE")
+record(stringout, "$(device):INT:DATE")
 {
   field(DESC, "Date from monitor")
 }
 #Extract time string from readTime response
-record(stringout, "$(device):TIME")
+record(stringout, "$(device):INT:TIME")
 {
   field(DESC, "Time from monitor")
 }
