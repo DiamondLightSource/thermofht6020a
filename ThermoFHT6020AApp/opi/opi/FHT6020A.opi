@@ -482,10 +482,10 @@ $(pv_value)</tooltip>
     <vertical_alignment>1</vertical_alignment>
     <visible>true</visible>
     <widget_type>Text Update</widget_type>
-    <width>108</width>
+    <width>121</width>
     <wrap_words>false</wrap_words>
     <wuid>-87d7845:15ccee86cd6:-74c7</wuid>
-    <x>165</x>
+    <x>152</x>
     <y>99</y>
   </widget>
   <widget typeId="org.csstudio.opibuilder.widgets.Label" version="1.0.0">
@@ -596,7 +596,7 @@ $(pv_value)</tooltip>
       <keep_wh_ratio>false</keep_wh_ratio>
     </scale_options>
     <scripts />
-    <text>Time (UTC hh:mm:ss)</text>
+    <text>Time (Local hh:mm:ss)</text>
     <tooltip></tooltip>
     <transparent>true</transparent>
     <vertical_alignment>1</vertical_alignment>
