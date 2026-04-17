@@ -175,16 +175,17 @@ record(bi, "$(device):NEUTRON:NOT:CONN")
 }
 ###################
 #LED status bits
-#Record to provide backward compatible STA severity
+#Record to provide backward compatible STA severity, so beamline do not need to change their GUIs.
+#Unfortunately causes clash where we temporarily have old and new monitors.
 #% archiver 1000 Monitor
-record(calc, "$(device):STA")
-{
-  field(DESC, "General Status")
-  field(INPA, "$(device):LED:STA CP MS")
-  field(CALC, "A=0?0:A=2?1:2")
-  field(HIGH, "1")
-  field(HIHI, "2")
-}
+#record(calc, "$(device):STA")
+#{
+#  field(DESC, "General Status")
+#  field(INPA, "$(device):SYSTSEM:STA CP MS")
+#  field(CALC, "A=0?0:A=2?1:2")
+#  field(HIGH, "1")
+#  field(HIHI, "2")
+#}
 #Now extract individual bits
 #% archiver 1000 Monitor
 record(bi, "$(device):DETECTOR:FAIL")
@@ -228,7 +229,7 @@ record(bi, "$(device):LED:ERROR")
 record(bi, "$(device):SHIFT:DOSE:ALARM1")
 {
   field(DESC, "Shift Dose Alarm Level 1")
-  field(INP,  "$(device):LED:STA.B0 CP MS")
+  field(INP,  "$(device):ALARM:STA.B0 CP MS")
   field(OSV,  "MINOR")
   field(ZNAM, "OK")
   field(ONAM, "ALARM")
@@ -237,7 +238,7 @@ record(bi, "$(device):SHIFT:DOSE:ALARM1")
 record(bi, "$(device):RATE:ALARM1")
 {
   field(DESC, "Total Dose Alarm Level 1")
-  field(INP,  "$(device):LED:STA.B1 CP MS")
+  field(INP,  "$(device):ALARM:STA.B1 CP MS")
   field(OSV,  "MINOR")
   field(ZNAM, "OK")
   field(ONAM, "ALARM")
@@ -246,7 +247,7 @@ record(bi, "$(device):RATE:ALARM1")
 record(bi, "$(device):SHIFT:DOSE:ALARM2")
 {
   field(DESC, "Shift Dose Alarm Level 2")
-  field(INP,  "$(device):LED:STA.B2 CP MS")
+  field(INP,  "$(device):ALARM:STA.B2 CP MS")
   field(OSV,  "MAJOR")
   field(ZNAM, "OK")
   field(ONAM, "ALARM")
@@ -255,7 +256,7 @@ record(bi, "$(device):SHIFT:DOSE:ALARM2")
 record(bi, "$(device):RATE:ALARM2")
 {
   field(DESC, "Total Dose Alarm Level 2")
-  field(INP,  "$(device):LED:STA.B3 CP MS")
+  field(INP,  "$(device):ALARM:STA.B3 CP MS")
   field(OSV,  "MAJOR")
   field(ZNAM, "OK")
   field(ONAM, "ALARM")
@@ -264,7 +265,7 @@ record(bi, "$(device):RATE:ALARM2")
 record(bi, "$(device):ALARM:ERROR")
 {
   field(DESC, "Alarm Error")
-  field(INP,  "$(device):LED:STA.B4 CP MS")
+  field(INP,  "$(device):ALARM:STA.B4 CP MS")
   field(OSV,  "MAJOR")
   field(ZNAM, "OK")
   field(ONAM, "ERROR")
@@ -357,11 +358,43 @@ record(bi, "$(device):ALARM1:LOG")
 record(bi, "$(device):ERROR:LOG")
 {
   field(DESC, "Error occured since last request")
-  field(INP,  "$(device):SYSTEM:STA.B2 CP MS")
+  field(INP,  "$(device):SYSTEM:STA.B15 CP MS")
   field(OSV,  "MAJOR")
   field(ZNAM, "OK")
   field(ONAM, "ERROR")
 }
+################################################################################
+# Overall Status
+#
+record(calc, "$(device):STACALC") {
+  field(DESC, "Calculate Status")
+  field(CALC, "A|(B>15)|((C>1)&&(C<9))?3:B>3?2:B?1:0")
+  field(INPA, "$(device):DETECTOR:STA MS") # >0:3FAULT
+  field(INPB, "$(device):ALARM:STA MS") # 1|2:1ALERT, 4|8:2ALARM, 16:3FAULT
+  field(INPC, "$(device):SYSTEM:STA MS") # 2|4|8:3FAULT
+#Duplication?  field(INPC, "$(device):LED:STA MS") # 1|8:3FAULT, 2:1ALERT, 4:2ALARM
+#TBD  field(INPE, "$(device):COMSTA")
+}
+
+#
+#Old name was :STA
+#% alh
+#% archiver 10 Monitor
+#
+record(mbbi, "$(device):STATUS") {
+  field(DESC, "Overall Status")
+  field(INP, "$(device):STACALC PP MS")
+  field(SCAN, "1 second")
+  field(ZRST, "OK")
+  field(ONST, "Alert")
+  field(TWST, "Alarm")
+  field(THST, "Fault")
+  field(ZRSV, "NO_ALARM")
+  field(ONSV, "MINOR")
+  field(TWSV, "MAJOR")
+  field(THSV, "MAJOR")
+}
+
 ###################
 #A separate command to read alarm thresholds
 record(stringout, "$(device):READ:LIMITS")
@@ -450,7 +483,7 @@ record(stringout, "$(device):INT:TIME")
 }
 ####################
 #Reset shift dose
-record(stringout, "$(device):RESET")
+record(stringout, "$(device):SHIFT:RESET")
 {
   field(DESC, "Reset shift dose")
   field(DTYP, "stream")
