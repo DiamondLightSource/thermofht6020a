@@ -177,7 +177,7 @@ record(bi, "$(device):NEUTRON:NOT:CONN")
 #LED status bits
 #Record to provide backward compatible STA severity, so beamline do not need to change their GUIs.
 #Unfortunately causes clash where we temporarily have old and new monitors.
-#% archiver 1000 Monitor
+##% archiver 1000 Monitor
 #record(calc, "$(device):STA")
 #{
 #  field(DESC, "General Status")
