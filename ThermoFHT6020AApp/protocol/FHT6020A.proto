@@ -58,3 +58,9 @@ resetShift {
     out BEL "01fC\$CS" ETX;
     in ACK;
 }
+
+#Read Reset start and period.
+readResetConfig {
+    out BEL "01pR\$CS" ETX;
+    in BEL "01pR%(\$1:SHIFT:START:TIME)4x %(\$1:RESET:PERIOD)4x \$CS" ETX;
+}

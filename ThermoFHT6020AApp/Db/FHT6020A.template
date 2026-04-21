@@ -489,6 +489,26 @@ record(stringout, "$(device):SHIFT:RESET")
   field(DTYP, "stream")
   field(OUT,  "@FHT6020A.proto resetShift($(device)) $(port)")
 }
+#A separate command to read reset config
+record(stringout, "$(device):READ:RESET:CONFIG")
+{
+  field(DESC, "Read reset configuration")
+  field(SCAN, "10 second")
+  field(SDIS, "$(device):STOPSCAN")
+  field(PINI, "YES")
+  field(DTYP, "stream")
+  field(OUT,  "@FHT6020A.proto readResetConfig($(device)) $(port)")
+}
+#% archiver 1000 Monitor
+record(ai, "$(device):SHIFT:START:TIME")
+{
+  field(DESC, "Shift or reset start time/30mins")
+}
+#% archiver 1000 Monitor
+record(ai, "$(device):RESET:PERIOD")
+{
+  field(DESC, "Resets interval time/30mins")
+}
 ####################
 #Set clock to now
 #Move to aSub so it only sends current time, not usr string.
