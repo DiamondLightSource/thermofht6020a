@@ -50,6 +50,34 @@ record(ai, "$(device):TOTAL:RATE")
   field(DESC, "Gamma + Neutron Dose Rate")
   field(EGU,  "uSv/h")
   field(PREC, "$(prec=3)")
+  field(HOPR, "100")
+  field(LOPR, "0")
+  field(HIGH, "7.5")
+  field(HIHI, "25")
+  field(LOLO, "0.05")
+  field(HSV, "MINOR")
+  field(HHSV, "MAJOR")
+  field(LLSV, "MAJOR")
+  field(ADEL, "0.005")
+  field(FLNK, "$(device):RATELOG")
+}
+
+#
+# Alternative rate value
+#
+record(calc, "$(device):RATELOG") {
+  field(DESC, "log RATE")
+  field(EGU, "log")
+  field(CALC, "LOG(A)")
+  field(INPA, "$(device):TOTAL:RATE")
+  field(HOPR, "2")
+  field(LOPR, "-2")
+  field(HIGH, "0.87506")
+  field(HIHI, "1.39794")
+  field(LOLO, "-1.30103")
+  field(HSV,  "MINOR")
+  field(HHSV, "MAJOR")
+  field(LLSV, "MAJOR")
 }
 
 #% alh
@@ -58,7 +86,14 @@ record(ai, "$(device):TOTAL:SHIFT:DOSE")
 {
   field(DESC, "Gamma+Ntrn Dose since reset")
   field(EGU,  "uSv")
-  field(PREC, "$(prec=2)")
+  field(PREC, "$(prec=3)")
+  field(HOPR, "10000")
+  field(LOPR, "0")
+  field(HIHI, "$(hihi=20)")
+  field(HIGH, "$(high=10)")
+  field(HHSV, "MAJOR")
+  field(HSV,  "MINOR")
+  field(ADEL, "0.0005")
 }
 
 #% archiver 1 Monitor
