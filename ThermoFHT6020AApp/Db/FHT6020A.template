@@ -59,13 +59,13 @@ record(ai, "$(device):TOTAL:RATE")
   field(HHSV, "MAJOR")
   field(LLSV, "MAJOR")
   field(ADEL, "0.005")
-  field(FLNK, "$(device):RATELOG")
+  field(FLNK, "$(device):TOTAL:RATELOG")
 }
 
 #
 # Alternative rate value
 #
-record(calc, "$(device):RATELOG") {
+record(calc, "$(device):TOTAL:RATELOG") {
   field(DESC, "log RATE")
   field(EGU, "log")
   field(CALC, "LOG(A)")
