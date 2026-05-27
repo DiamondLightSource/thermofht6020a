@@ -1,0 +1,18 @@
+This repo represents an EPICS support module for the Thermo Fisher Scientific FHT6020A Radiation Monitor.
+
+This device has two detector input channels which we wanted for Neutron and Gamma detection.
+
+The 6020A firmware variation also includes the ability to set a shift dose reset and start time which we wanted for automatically reseting the accumulated dose every 4hrs.
+
+Basic configuration can be done via an RS232 9pin D-Type socket using a Windows tool supplied by Therm Fisher.
+For the EPICS connection there is an Ethernet port to a 1 port Moxa 5100 Terminal Server built into the unit. This connects into the same serial port on the control unit as you may need for basic configuration.
+
+The communication is a done with polling message from the IOC using streamDevice. The documentation shows a large number of messages, many containing lots of different bits of information in one message and with a lot of information duplicated in different messages.
+
+The EPICS protocol files and DB template files were loosely based on those produce by ANL and others. I've added a few message protocol descriptions but by no means all of the ones supported by the device. These were just the set of message which contained all the values we wanted to set or read.
+
+Since we have our own EPICS archiving mechanism I've removed the messages for retrieving historical data from the monitor.
+
+During initial trials we saw a lot of messages not getting valid replies or timing out, so have concerns about how slow or reliable the radiation monitor serial interface is. The SCAN rates and timeout may need further optimisation.
+
+I've included a fairly crude CSS OPI file but this will evolve too.
